@@ -2,7 +2,7 @@
 import { decode, boxDepth } from './core.js';
 const V = '1.31.1', CDN = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${V}/dist/`;
 const FILES = { yolo: ['models/yolo11n.onnx', 10801451], depth: ['models/depth-metric-q4.onnx', 27434460] };
-let ort, yolo, depth, map, frame = 0, gpu = false;
+let ort, yolo, depth, map, frame = 0, depthMs = 999, gpu = false;
 
 async function load(name, onBytes) {
   const [path, size] = FILES[name], url = new URL(path, import.meta.url).href;
@@ -36,10 +36,10 @@ async function run(img, fresh) {
   const t0 = performance.now(), [w, h] = fit(img.width, img.height, 512, 32);
   const input = tensor(img, w, h, false), o = (await yolo.run({ [yolo.inputNames[0]]: input }))[yolo.outputNames[0]];
   const dets = decode(o.data, o.dims, w, h); o.dispose?.();
-  // Depth is the slow model: every frame on a GPU, every third frame on a CPU.
-  if (fresh || !map || frame++ % (gpu ? 1 : 3) === 0) {
-    const [dw, dh] = fit(img.width, img.height, gpu ? 504 : 420, 14), r = (await depth.run({ pixel_values: tensor(img, dw, dh, true) })).depth;
-    map = { data: Float32Array.from(r.data), w: dw, h: dh }; r.dispose?.();
+  // Depth is the slow model. Fast devices run it on every frame, others on every third.
+  if (fresh || !map || frame++ % (depthMs < 150 ? 1 : 3) === 0) {
+    const t1 = performance.now(), [dw, dh] = fit(img.width, img.height, gpu ? 504 : 420, 14), r = (await depth.run({ pixel_values: tensor(img, dw, dh, true) })).depth;
+    map = { data: Float32Array.from(r.data), w: dw, h: dh }; r.dispose?.(); depthMs = performance.now() - t1;
   }
   for (const d of dets) d.depth = boxDepth(map.data, map.w, map.h, d.box);
   return { dets, ms: performance.now() - t0 };
