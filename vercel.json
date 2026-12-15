@@ -4,28 +4,16 @@
   "installCommand": "",
   "buildCommand": "",
   "outputDirectory": ".",
-  "headers": [
+  "redirects": [
     {
-      "source": "/assistive/(.*)",
-      "headers": [
-        {
-          "key": "Cross-Origin-Opener-Policy",
-          "value": "same-origin"
-        },
-        {
-          "key": "Cross-Origin-Embedder-Policy",
-          "value": "require-corp"
-        }
-      ]
+      "source": "/assistive",
+      "destination": "https://assistive-navigation.streamlit.app",
+      "permanent": false
     },
     {
-      "source": "/assistive/models/(.*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=2592000, immutable"
-        }
-      ]
+      "source": "/assistive/(.*)",
+      "destination": "https://assistive-navigation.streamlit.app",
+      "permanent": false
     }
   ]
 }
