@@ -215,8 +215,8 @@ if('IntersectionObserver' in window){const lo=new IntersectionObserver(e=>{if(e[
 r.onclick=e=>{const b=e.target.closest('button');if(b){const i=b.firstElementChild;$('dimg').src=i.src;$('dimg').alt=i.alt;$('dlg').showModal()}};$('dx').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()}}
 // more projects
 const G='https://github.com/sivarammarpu/';
-$('more').innerHTML=[['Behaviour Drift Detector','Finds when the way you write changed, with measured false alarms','Behaviour-Drift-Detector'],['Distributed Data Processing Pipeline','Apache Spark pipeline with Parquet storage','PySpark-Distributed-Data-Processing'],['Agentic AI Reasoning Pipeline','Multi-step reasoning with LangChain and LangGraph']]
-.map(([n,d,r])=>r?`<a href="${G+r}"><b>${n}</b><span>${d}</span><svg width="18" height="18"><use href="#ar"/></svg></a>`:`<div><b>${n}</b><span>${d}</span></div>`).join('');
+$('more').innerHTML=[['Behaviour Drift Detector','Finds when the way you write changed, with measured false alarms','https://sivaram-behaviour-drift.streamlit.app'],['Distributed Data Processing Pipeline','Apache Spark pipeline with Parquet storage','PySpark-Distributed-Data-Processing'],['Agentic AI Reasoning Pipeline','Multi-step reasoning with LangChain and LangGraph']]
+.map(([n,d,r])=>r?`<a href="${r.startsWith('http')?r:G+r}"><b>${n}</b><span>${d}</span><svg width="18" height="18"><use href="#ar"/></svg></a>`:`<div><b>${n}</b><span>${d}</span></div>`).join('');
 // scroll: portrait travels and flips, sentence fills in
 const ln=$('line');ln.innerHTML=ln.textContent.split(' ').map(w=>`<span>${w}</span>`).join('');const ws=[...ln.children];
 const mq=matchMedia('(prefers-reduced-motion:reduce)'),c=$('card'),st=$('stage');
